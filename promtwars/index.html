@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Campus Saathi – AI Student Assistant for Human-AI academic planning, timetable, attendance tracking, and study resources." />
+  <title>Campus Saathi – AI Student Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Campus Saathi</span>
+            <span class="brand-tag">Human-AI Co-Pilot</span>
+          </div>
+        </a>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-group-label">Workspace</span>
+        <button class="nav-item active" data-section="dashboard" aria-current="page">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="assistant">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          <span>Saathi AI Chat</span>
+          <span class="nav-badge ai-badge">AI</span>
+        </button>
+        <button class="nav-item" data-section="planner">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Study Planner</span>
+          <span id="nav-pending-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-section="timetable">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Timetable</span>
+        </button>
+        <button class="nav-item" data-section="attendance">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Attendance</span>
+          <span id="nav-attendance-alert" class="nav-badge warn hidden">!</span>
+        </button>
+        <button class="nav-item" data-section="resources">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Resources</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-card">
+          <div class="ai-status-row">
+            <span class="pulse-dot" id="ai-mode-dot"></span>
+            <span class="ai-status-title" id="ai-mode-label">Smart Local AI</span>
+          </div>
+          <p class="ai-status-desc" id="ai-mode-desc">Context-aware offline co-pilot active</p>
+        </div>
+
+        <div class="student-profile-card">
+          <div class="avatar" id="student-avatar">AS</div>
+          <div class="student-info">
+            <div class="student-name" id="student-name">Aarav Sharma</div>
+            <div class="student-meta" id="student-meta">B.Tech CSE • Sem 5</div>
+          </div>
+          <button id="edit-profile-btn" class="icon-btn small" title="Edit student profile" aria-label="Edit student profile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-actions-row">
+          <button id="theme-toggle-btn" class="btn-ghost-sm" aria-label="Toggle dark mode">
+            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span id="theme-label">Dark Mode</span>
+          </button>
+          <button id="reset-demo-btn" class="btn-ghost-sm" title="Reset sample data">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Student Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Your Human-AI academic command center</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box desktop-only">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="global-search-input" type="search" placeholder="Search tasks, classes, resources..." aria-label="Global search" />
+          </div>
+
+          <div class="notification-wrap">
+            <button id="notifications-btn" class="icon-btn" aria-label="View academic alerts" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notif-dot" class="notif-dot hidden"></span>
+            </button>
+            <div id="notifications-popover" class="popover hidden" role="dialog" aria-label="Academic notifications">
+              <div class="popover-header">
+                <strong>Saathi Alerts</strong>
+                <span id="notif-count-label" class="muted-text">0 alerts</span>
+              </div>
+              <div id="notifications-list" class="popover-body"></div>
+            </div>
+          </div>
+
+          <button id="quick-add-task-btn" class="btn btn-primary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Views -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="section-dashboard" class="view-section active" aria-labelledby="page-title">
+          <!-- Human-AI Daily Briefing Banner -->
+          <div class="ai-briefing-card">
+            <div class="ai-briefing-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Human-AI Daily Briefing</span>
+            </div>
+            <div class="ai-briefing-body">
+              <div>
+                <h2 id="greeting-heading">Good afternoon, Aarav!</h2>
+                <p id="ai-briefing-summary">Loading your personalized academic insights...</p>
+              </div>
+              <div class="ai-briefing-actions">
+                <button class="btn btn-ai" data-jump="assistant">
+                  <span>Ask Saathi AI</span>
+                </button>
+                <button class="btn btn-secondary" id="briefing-action-btn" data-jump="planner">
+                  <span>View Priority Tasks</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-icon indigo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Overall Attendance</span>
+                <div class="kpi-value" id="kpi-attendance">--%</div>
+                <span class="kpi-sub" id="kpi-attendance-sub">Calculating...</span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon teal">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Tasks Completed</span>
+                <div class="kpi-value" id="kpi-tasks">0 / 0</div>
+                <span class="kpi-sub" id="kpi-tasks-sub">0 high priority pending</span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Classes Today</span>
+                <div class="kpi-value" id="kpi-classes">0</div>
+                <span class="kpi-sub" id="kpi-classes-sub">No more classes today</span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon purple">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Focus Logged</span>
+                <div class="kpi-value" id="kpi-focus">0m</div>
+                <span class="kpi-sub" id="kpi-focus-sub">Human-paced study timer</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Dashboard Main Grid -->
+          <div class="dashboard-grid">
+            <!-- Today's Schedule -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Today's Schedule</h3>
+                  <p class="card-sub" id="today-date-label">Today</p>
+                </div>
+                <button class="btn-link" data-jump="timetable">Full Timetable →</button>
+              </div>
+              <div id="dashboard-schedule-list" class="stack-list"></div>
+            </section>
+
+            <!-- Priority Study Tasks -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Priority Study Queue</h3>
+                  <p class="card-sub">Check off tasks or launch focus timer</p>
+                </div>
+                <button class="btn-link" data-jump="planner">Open Planner →</button>
+              </div>
+              <div id="dashboard-tasks-list" class="stack-list"></div>
+            </section>
+
+            <!-- Attendance Health -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Attendance Health</h3>
+                  <p class="card-sub">75% minimum safety benchmark</p>
+                </div>
+                <button class="btn-link" data-jump="attendance">Manage →</button>
+              </div>
+              <div id="dashboard-attendance-list" class="attendance-mini-list"></div>
+            </section>
+
+            <!-- Interactive Study Focus Timer -->
+            <section class="card focus-card">
+              <div class="card-header">
+                <div>
+                  <h3>Co-Pilot Focus Timer</h3>
+                  <p class="card-sub" id="focus-task-label">General Deep Study Session</p>
+                </div>
+                <span class="chip chip-teal" id="focus-mode-chip">Focus • 25m</span>
+              </div>
+              <div class="focus-timer-body">
+                <div class="timer-display" id="timer-display">25:00</div>
+                <div class="timer-presets">
+                  <button class="chip-btn active" data-minutes="25" data-mode="Focus">25m Focus</button>
+                  <button class="chip-btn" data-minutes="45" data-mode="Deep Work">45m Deep</button>
+                  <button class="chip-btn" data-minutes="5" data-mode="Break">5m Break</button>
+                </div>
+                <div class="timer-controls">
+                  <button id="timer-start-btn" class="btn btn-primary">Start Session</button>
+                  <button id="timer-reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. AI CHAT ASSISTANT VIEW -->
+        <section id="section-assistant" class="view-section" aria-label="Saathi AI Chat Assistant">
+          <div class="chat-layout">
+            <!-- Context & Human-AI Control Panel -->
+            <aside class="chat-context-panel card">
+              <div class="card-header">
+                <h3>Human-AI Transparency</h3>
+              </div>
+              <p class="muted-text small-copy">
+                Choose which live student data Saathi AI can inspect to personalize its guidance. You stay in full control.
+              </p>
+
+              <div class="context-toggles">
+                <label class="toggle-row">
+                  <span>
+                    <strong>Study Planner</strong>
+                    <small>Tasks & deadlines</small>
+                  </span>
+                  <input type="checkbox" id="ctx-planner" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>
+                    <strong>Attendance Stats</strong>
+                    <small>Subject percentages & alerts</small>
+                  </span>
+                  <input type="checkbox" id="ctx-attendance" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>
+                    <strong>Timetable</strong>
+                    <small>Today's & weekly classes</small>
+                  </span>
+                  <input type="checkbox" id="ctx-timetable" checked />
+                </label>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="prompt-starters">
+                <h4>Quick Co-Pilot Prompts</h4>
+                <button class="prompt-chip" data-prompt="Analyze my attendance risk and tell me which subjects need attention.">Analyze my attendance risk</button>
+                <button class="prompt-chip" data-prompt="Build an evening study plan based on my pending tasks.">Build an evening study plan</button>
+                <button class="prompt-chip" data-prompt="What classes do I have today and what should I prepare?">What classes do I have today?</button>
+                <button class="prompt-chip" data-prompt="Add a high priority revision task for DBMS Normalization due tomorrow.">Create a DBMS revision task</button>
+                <button class="prompt-chip" data-prompt="Explain Human-AI Interaction design principles with a campus example.">Explain Human-AI Interaction</button>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="chat-panel-actions">
+                <button id="export-chat-btn" class="btn btn-secondary btn-sm btn-full">Export Transcript</button>
+                <button id="clear-chat-btn" class="btn btn-ghost btn-sm btn-full">Clear Conversation</button>
+              </div>
+            </aside>
+
+            <!-- Main Chat Conversation -->
+            <div class="chat-main card">
+              <div class="chat-header">
+                <div class="chat-identity">
+                  <div class="ai-avatar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                  </div>
+                  <div>
+                    <h3>Saathi AI Assistant</h3>
+                    <span class="chat-subtitle" id="chat-engine-subtitle">Context-Aware Academic Co-Pilot</span>
+                  </div>
+                </div>
+                <span class="chip chip-indigo" id="chat-context-badge">3 contexts shared</span>
+              </div>
+
+              <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+
+              <form id="chat-form" class="chat-input-area">
+                <textarea id="chat-input" rows="1" placeholder="Ask Saathi to plan your study, check attendance math, or explain a topic..." aria-label="Message Saathi AI"></textarea>
+                <button type="submit" id="chat-send-btn" class="btn btn-primary" aria-label="Send message">
+                  <span>Send</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. STUDY PLANNER VIEW -->
+        <section id="section-planner" class="view-section" aria-label="Study Planner">
+          <div class="section-toolbar">
+            <div>
+              <h2>Subjects & Study Planner</h2>
+              <p class="muted-text">Organize subjects, track assignments, and let Saathi suggest smart study blocks.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="ai-suggest-plan-btn" class="btn btn-ai">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>AI Smart Schedule</span>
+              </button>
+              <button id="add-subject-btn" class="btn btn-secondary">+ Add Subject</button>
+              <button id="add-task-btn" class="btn btn-primary">+ Add Task</button>
+            </div>
+          </div>
+
+          <!-- Subjects Row -->
+          <div id="subjects-grid" class="subjects-grid"></div>
+
+          <!-- AI Suggested Plan Banner (Hidden until generated) -->
+          <div id="ai-plan-banner" class="card ai-plan-banner hidden">
+            <div class="card-header">
+              <div>
+                <h3>Saathi Recommended Study Order</h3>
+                <p class="card-sub">Prioritized by urgency, estimated effort, and deadline proximity</p>
+              </div>
+              <button id="close-ai-plan-btn" class="icon-btn" aria-label="Dismiss AI study plan">✕</button>
+            </div>
+            <div id="ai-plan-content" class="ai-plan-content"></div>
+          </div>
+
+          <!-- Task Filters -->
+          <div class="card">
+            <div class="planner-filters">
+              <div class="filter-tabs" role="tablist" aria-label="Filter tasks by status">
+                <button class="filter-tab active" data-status="all">All</button>
+                <button class="filter-tab" data-status="pending">Pending</button>
+                <button class="filter-tab" data-status="completed">Completed</button>
+              </div>
+              <div class="filter-selects">
+                <select id="planner-subject-filter" aria-label="Filter by subject">
+                  <option value="all">All Subjects</option>
+                </select>
+                <select id="planner-priority-filter" aria-label="Filter by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="High">High Priority</option>
+                  <option value="Medium">Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+                <input id="planner-search" type="search" placeholder="Filter tasks..." aria-label="Search tasks" />
+              </div>
+            </div>
+
+            <div id="planner-tasks-list" class="task-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. TIMETABLE VIEW -->
+        <section id="section-timetable" class="view-section" aria-label="Weekly Timetable">
+          <div class="section-toolbar">
+            <div>
+              <h2>Weekly Class Timetable</h2>
+              <p class="muted-text">Click any class slot to log today's attendance or edit details.</p>
+            </div>
+            <div class="toolbar-actions">
+              <div class="view-toggle" role="group" aria-label="Timetable layout">
+                <button id="tt-week-view-btn" class="chip-btn active">Week Grid</button>
+                <button id="tt-day-view-btn" class="chip-btn">Day View</button>
+              </div>
+              <button id="add-class-btn" class="btn btn-primary">+ Add Class Slot</button>
+            </div>
+          </div>
+
+          <div id="timetable-day-tabs" class="day-tabs"></div>
+          <div id="timetable-container" class="timetable-container"></div>
+        </section>
+
+        <!-- 5. ATTENDANCE TRACKER VIEW -->
+        <section id="section-attendance" class="view-section" aria-label="Attendance Tracker">
+          <div class="section-toolbar">
+            <div>
+              <h2>Attendance Tracker</h2>
+              <p class="muted-text">Track classes attended and get instant Human-AI recovery or safe-bunk math.</p>
+            </div>
+            <div class="toolbar-actions">
+              <label class="threshold-control">
+                <span>Target:</span>
+                <select id="attendance-threshold-select" aria-label="Target attendance percentage">
+                  <option value="70">70%</option>
+                  <option value="75" selected>75%</option>
+                  <option value="80">80%</option>
+                  <option value="85">85%</option>
+                </select>
+              </label>
+              <button id="add-attendance-subject-btn" class="btn btn-secondary">+ Track Subject</button>
+            </div>
+          </div>
+
+          <div class="attendance-summary-banner card" id="attendance-summary-banner"></div>
+
+          <div id="attendance-cards-grid" class="attendance-cards-grid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Recent Attendance Log</h3>
+                <p class="card-sub">Audit trail of your recent attendance updates</p>
+              </div>
+              <button id="clear-att-log-btn" class="btn-ghost-sm">Clear Log</button>
+            </div>
+            <div id="attendance-log-list" class="att-log-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. STUDENT RESOURCES VIEW -->
+        <section id="section-resources" class="view-section" aria-label="Student Resources">
+          <div class="section-toolbar">
+            <div>
+              <h2>Student Resources Hub</h2>
+              <p class="muted-text">Curated study guides, cheat sheets, tools, and your personal saved notes.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="add-resource-btn" class="btn btn-primary">+ Add Resource</button>
+            </div>
+          </div>
+
+          <div class="resources-controls card">
+            <div class="category-pills" id="resource-category-pills">
+              <button class="chip-btn active" data-category="All">All</button>
+              <button class="chip-btn" data-category="Notes">Notes</button>
+              <button class="chip-btn" data-category="Cheat Sheets">Cheat Sheets</button>
+              <button class="chip-btn" data-category="Past Papers">Past Papers</button>
+              <button class="chip-btn" data-category="AI & Tools">AI & Tools</button>
+              <button class="chip-btn" data-category="Saved">★ Saved</button>
+            </div>
+            <input id="resource-search" type="search" placeholder="Search notes, topics, or tools..." aria-label="Search student resources" />
+          </div>
+
+          <div id="resources-grid" class="resources-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+      <button class="mobile-nav-btn active" data-section="dashboard">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-section="assistant">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/></svg>
+        <span>Saathi</span>
+      </button>
+      <button class="mobile-nav-btn" data-section="planner">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Planner</span>
+      </button>
+      <button class="mobile-nav-btn" data-section="timetable">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button class="mobile-nav-btn" data-section="attendance">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Attend</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reusable Accessible Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal Title</h3>
+        <button id="modal-close-btn" class="icon-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
